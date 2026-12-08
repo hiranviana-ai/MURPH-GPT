@@ -84,6 +84,29 @@ footer{text-align:center;color:var(--muted);font-size:10px;line-height:1.6;margi
  .stat-value{font-size:30px}.grid3{gap:7px}.exercise-count{font-size:16px}
  .btn{min-height:50px}.camera-wrap{min-height:190px}
 }
+
+.active-step{background:linear-gradient(145deg,#17271f,#0e1712);border:1px solid #45633d;border-radius:22px;padding:24px 18px;text-align:center}
+.step-kicker{font-size:11px;letter-spacing:2px;color:var(--green);font-weight:950}
+.step-title{font-size:clamp(30px,7vw,48px);font-weight:1000;margin-top:8px}
+.step-subtitle{font-size:14px;color:var(--muted);margin-top:5px}
+.step-progress{height:10px;background:#2b3b31;border-radius:99px;margin:22px 0 10px;overflow:hidden}
+.step-progress-bar{height:100%;width:0;background:var(--green);transition:width .2s}
+.step-count{font-size:clamp(25px,6vw,36px);font-weight:950;color:var(--green);margin:12px 0 18px}
+.big-action{width:100%;min-height:126px;border:0;border-radius:20px;background:var(--green);color:#10200f;font-size:clamp(24px,5vw,32px);font-weight:1000;padding:20px 12px;box-shadow:0 8px 0 #5e9634;touch-action:manipulation}
+.big-action:active{transform:translateY(4px);box-shadow:0 4px 0 #5e9634}
+.big-action:disabled{opacity:.45;box-shadow:none}
+.step-hint{font-size:12px;color:#c0cec4;margin-top:18px;line-height:1.5}
+.compact-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.compact-stats>div{background:#0e1813;border:1px solid var(--line);border-radius:13px;padding:12px 6px;text-align:center}
+.compact-stats span{display:block;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:1px}
+.compact-stats b{display:block;color:var(--green);font-size:18px;margin-top:5px}
+.secondary-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.secondary-actions .btn{min-height:58px;font-size:14px}
+.result-intro{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:14px}
+#sharePreview{display:block;width:min(100%,420px);height:auto;border-radius:18px;border:1px solid var(--line);margin:4px auto 14px}
+.share-button{min-height:68px;font-size:18px}
+@media(max-width:680px){.active-step{padding:22px 14px}.big-action{min-height:138px;font-size:27px}.secondary-actions .btn{min-height:62px}.compact-stats b{font-size:16px}}
+
 </style>
 </head>
 <body>
@@ -96,29 +119,15 @@ footer{text-align:center;color:var(--muted);font-size:10px;line-height:1.6;margi
 <section class="card">
   <div class="section-title"><h2>CONFIGURAÇÃO DA SESSÃO</h2><span class="tag">RX • REFERÊNCIA</span></div>
   <div class="grid">
-    <div>
-      <label>Formato de acompanhamento
-        <div class="mode-tabs" style="margin-top:7px">
-          <button class="mode-tab active" id="manualModeBtn" type="button">MANUAL</button>
-          <button class="mode-tab" id="cameraModeBtn" type="button">CÂMERA + IA</button>
-        </div>
-      </label>
-    </div>
-    <div>
-      <label>Estratégia de particionamento
-        <select id="partition">
-          <option value="free">Livre / personalizado</option>
-          <option value="20">20 rounds • 5-10-15</option>
-          <option value="10">10 rounds • 10-20-30</option>
-        </select>
-      </label>
-    </div>
+    <div><label>Modo de acompanhamento
+      <div class="mode-tabs" style="margin-top:7px">
+        <button class="mode-tab active" id="manualModeBtn" type="button">MANUAL</button>
+        <button class="mode-tab" id="cameraModeBtn" type="button">CÂMERA + IA</button>
+      </div>
+    </label></div>
+    <div><button class="btn secondary full" id="wakeBtn" style="min-height:60px;margin-top:18px">MANTER TELA LIGADA</button></div>
   </div>
-  <div class="row" style="margin-top:13px">
-    <button class="btn" id="startBtn">INICIAR WOD</button>
-    <button class="btn secondary" id="wakeBtn">MANTER TELA LIGADA</button>
-  </div>
-  <div class="tiny" style="margin-top:9px">O cronômetro principal começa ao iniciar o WOD. As corridas são cronometradas separadamente.</div>
+  <div class="tiny" style="margin-top:9px">Use o botão principal para registrar as séries. A próxima etapa entra automaticamente.</div>
 </section>
 
 <section class="card">
@@ -141,35 +150,30 @@ footer{text-align:center;color:var(--muted);font-size:10px;line-height:1.6;margi
   </div>
 </section>
 
-<div class="grid">
-<section class="card">
-  <div class="section-title"><h2>ETAPAS DO MURPH</h2><span class="tag" id="roundProgress">ROUNDS: LIVRE</span></div>
-  <div class="exercise-card" style="margin-bottom:9px">
-    <div class="exercise-top"><div><div class="exercise-name">Corrida inicial</div><div class="tiny">1 milha • 1.609 metros</div></div><div class="exercise-count" id="run1State">PENDENTE</div></div>
-    <div class="row" style="margin-top:10px"><button class="btn secondary smallbtn" id="run1Btn">INICIAR CORRIDA</button><span class="tiny" id="run1Time">Tempo: --:--</span></div>
+<section class="card" id="activeStepCard">
+  <div class="section-title"><h2>ETAPA ATUAL</h2><span class="tag" id="stepPosition">ETAPA 1 DE 5</span></div>
+  <div class="active-step">
+    <div class="step-kicker" id="stepKicker">COMECE POR AQUI</div>
+    <div class="step-title" id="stepTitle">Corrida inicial</div>
+    <div class="step-subtitle" id="stepSubtitle">1 milha • 1.609 metros</div>
+    <div class="step-progress"><div class="step-progress-bar" id="stepProgressBar"></div></div>
+    <div class="step-count" id="stepCount">PENDENTE</div>
+    <button class="big-action" id="mainAction">INICIAR CORRIDA</button>
+    <div class="step-hint" id="stepHint">Toque novamente ao completar a milha para avançar.</div>
   </div>
-  <div class="exercise-card" style="margin-bottom:9px">
-    <div class="exercise-top"><div><div class="exercise-name">Pull-ups</div><div class="tiny">Meta: 100 repetições</div></div><div class="exercise-count" id="pullCount">0 / 100</div></div>
-    <div class="progress-wrap"><div class="progress"><div class="bar" id="pullBar"></div></div></div>
-    <div class="exercise-controls"><button class="btn secondary smallbtn" data-ex="pull" data-add="1">+1</button><button class="btn secondary smallbtn" data-ex="pull" data-add="5">+5</button><button class="btn secondary smallbtn" data-ex="pull" data-add="10">+10</button></div>
+  <div class="compact-stats">
+    <div><span>PULL-UPS</span><b id="pullMini">0/100</b></div>
+    <div><span>PUSH-UPS</span><b id="pushMini">0/200</b></div>
+    <div><span>AIR SQUATS</span><b id="squatMini">0/300</b></div>
   </div>
-  <div class="exercise-card" style="margin-bottom:9px">
-    <div class="exercise-top"><div><div class="exercise-name">Push-ups</div><div class="tiny">Meta: 200 repetições</div></div><div class="exercise-count" id="pushCount">0 / 200</div></div>
-    <div class="progress-wrap"><div class="progress"><div class="bar" id="pushBar"></div></div></div>
-    <div class="exercise-controls"><button class="btn secondary smallbtn" data-ex="push" data-add="1">+1</button><button class="btn secondary smallbtn" data-ex="push" data-add="5">+5</button><button class="btn secondary smallbtn" data-ex="push" data-add="10">+10</button></div>
+  <div class="secondary-actions">
+    <button class="btn secondary" id="pauseBtn">PAUSAR</button>
+    <button class="btn ghost" id="undoBtn">DESFAZER ÚLTIMA</button>
   </div>
-  <div class="exercise-card">
-    <div class="exercise-top"><div><div class="exercise-name">Air Squats</div><div class="tiny">Meta: 300 repetições</div></div><div class="exercise-count" id="squatCount">0 / 300</div></div>
-    <div class="progress-wrap"><div class="progress"><div class="bar" id="squatBar"></div></div></div>
-    <div class="exercise-controls"><button class="btn secondary smallbtn" data-ex="squat" data-add="1">+1</button><button class="btn secondary smallbtn" data-ex="squat" data-add="5">+5</button><button class="btn secondary smallbtn" data-ex="squat" data-add="10">+10</button></div>
-  </div>
-  <div class="exercise-card" style="margin-top:9px">
-    <div class="exercise-top"><div><div class="exercise-name">Corrida final</div><div class="tiny">1 milha • 1.609 metros</div></div><div class="exercise-count" id="run2State">BLOQUEADA</div></div>
-    <div class="row" style="margin-top:10px"><button class="btn secondary smallbtn" id="run2Btn" disabled>INICIAR CORRIDA</button><span class="tiny" id="run2Time">Tempo: --:--</span></div>
-  </div>
+  <button class="btn danger full" id="resetBtn" style="margin-top:9px">REINICIAR SESSÃO</button>
 </section>
 
-<section class="card" id="cameraPanel">
+<section class="card hidden" id="cameraPanel">
   <div class="section-title"><h2>CÂMERA + CONTAGEM ASSISTIDA</h2><span class="tag">EXPERIMENTAL</span></div>
   <div class="camera-wrap">
     <video id="video" autoplay playsinline muted></video><canvas id="overlay"></canvas>
@@ -177,38 +181,23 @@ footer{text-align:center;color:var(--muted);font-size:10px;line-height:1.6;margi
   </div>
   <div class="grid" style="margin-top:11px">
     <label>Exercício observado
-      <select id="exercise">
-        <option value="squat">Air Squat</option>
-        <option value="push">Push-up</option>
-        <option value="pull">Pull-up</option>
-      </select>
+      <select id="exercise"><option value="pull">Pull-up</option><option value="push">Push-up</option><option value="squat">Air Squat</option></select>
     </label>
     <label>Câmera
       <select id="cameraFacing"><option value="environment">Traseira</option><option value="user">Frontal</option></select>
     </label>
   </div>
   <div class="row" style="margin-top:10px"><button class="btn secondary" id="cameraBtn">ATIVAR CÂMERA</button><button class="btn ghost" id="cameraStopBtn" disabled>DESLIGAR</button></div>
-  <div class="status" id="aiStatus">A câmera está desligada. A contagem por visão computacional é aproximada e não substitui a avaliação técnica.</div>
-  <div class="note" style="margin-top:10px">Limitação importante: a câmera comum não confirma com segurança o contato do peito no chão nem a passagem do queixo sobre a barra. Para Pull-ups e Push-ups, confira a repetição e corrija manualmente quando necessário. A IA não é árbitro oficial.</div>
-  <div class="checklist">
-    <div class="check"><b>Pull-up:</b> iniciar com cotovelos estendidos; queixo claramente acima do plano da barra; retornar à extensão.</div>
-    <div class="check"><b>Push-up:</b> corpo alinhado; peito toca o chão; terminar com cotovelos totalmente estendidos.</div>
-    <div class="check"><b>Air Squat:</b> quadril desce abaixo da linha superior dos joelhos; terminar com quadris e joelhos estendidos.</div>
-  </div>
+  <div class="status" id="aiStatus">A câmera está desligada. A contagem é aproximada e não substitui a avaliação técnica.</div>
+  <div class="note" style="margin-top:10px">A câmera comum não confirma com segurança o contato do peito no chão nem a passagem do queixo sobre a barra. Confira as repetições e ajuste quando necessário.</div>
 </section>
-</div>
 
-<section class="card">
-  <div class="section-title"><h2>RESULTADO E HISTÓRICO</h2><span class="tag">SESSÃO</span></div>
-  <div class="grid">
-    <div><div class="stat-label">CORRIDA INICIAL</div><div class="stat-value" style="font-size:22px" id="resultRun1">--:--</div></div>
-    <div><div class="stat-label">CORRIDA FINAL</div><div class="stat-value" style="font-size:22px" id="resultRun2">--:--</div></div>
-  </div>
-  <div class="row" style="margin-top:12px"><button class="btn" id="finishBtn" disabled>FINALIZAR WOD</button><button class="btn secondary" id="exportBtn">EXPORTAR RESULTADO</button></div>
-  <div class="status hidden" id="resultBox"></div>
-  <div class="section-title" style="margin-top:18px"><h2>TREINOS REGISTRADOS NESTE DISPOSITIVO</h2><button class="btn ghost smallbtn" id="clearHistoryBtn">LIMPAR HISTÓRICO</button></div>
-  <div class="history-list" id="historyList"><div class="tiny">Nenhum treino finalizado ainda.</div></div>
-  <div class="row" style="margin-top:12px"><button class="btn danger full" id="resetBtn">ZERAR SESSÃO ATUAL</button></div>
+<section class="card" id="resultSection">
+  <div class="section-title"><h2>SEU RESULTADO</h2><span class="tag">CARD PARA STORIES</span></div>
+  <div class="result-intro" id="resultIntro">Ao concluir o Murph, seu card vertical ficará pronto para compartilhar.</div>
+  <img id="sharePreview" class="hidden" alt="Card do resultado Murph">
+  <button class="btn full share-button" id="shareBtn" disabled>COMPARTILHAR MEU RESULTADO</button>
+  <div class="tiny" style="margin-top:9px">Imagem vertical pronta para Stories, status e reposts.</div>
 </section>
 
 <footer>
@@ -226,7 +215,7 @@ const HISTORY="murphTrackerHistoryV2";
 let mode="manual",stream=null,pose=null,detecting=false,raf=0,lastVideoTime=-1,poseBusy=false;
 let stableLow={pull:false,push:false,squat:false},lastRepAt=0,lastWarnAt=0;
 let state={
- pull:0,push:0,squat:0,run1:false,run2:false,run1Start:0,run2Start:0,
+ pull:0,push:0,squat:0,activeStep:0,run1:false,run2:false,run1Start:0,run2Start:0,
  run1Elapsed:0,run2Elapsed:0,started:false,paused:false,finished:false,
  startedAt:0,elapsedBefore:0,pauseAt:0,history:[],wakeLock:null
 };
@@ -241,85 +230,110 @@ function load(){try{const raw=localStorage.getItem(STORAGE);if(raw){const s=JSON
 function setMode(next){mode=next;$("manualModeBtn").classList.toggle("active",mode==="manual");$("cameraModeBtn").classList.toggle("active",mode==="camera");$("cameraPanel").classList.toggle("hidden",mode!=="camera");if(mode==="manual"&&detecting)stopCamera();render()}
 function startMain(){if(state.finished)return;if(!state.started){state.started=true;state.paused=false;state.startedAt=Date.now();tick=setInterval(render,250);save()}else if(state.paused)resume()}
 function pause(){if(!state.started||state.paused||state.finished)return;state.elapsedBefore=nowElapsed();state.paused=true;state.pauseAt=Date.now();clearInterval(tick);tick=null;render();save()}
-function resume(){if(!state.started||!state.paused||state.finished)return;state.paused=false;state.startedAt=Date.now();tick=setInterval(render,250);render();save()}
+function resume(){if(!state.started||!state.paused||state.finished)return;const pausedFor=Date.now()-state.pauseAt;if(state.run1Start)state.run1Start+=pausedFor;if(state.run2Start)state.run2Start+=pausedFor;state.paused=false;state.startedAt=Date.now();tick=setInterval(render,250);render();save()}
 function addRep(k,n=1,source="manual"){
- if(state.finished||state.paused||!state.started){if(!state.started)startMain();if(state.paused)return}
+ if(state.finished||state.paused)return;
+ const expected={pull:1,push:2,squat:3}[k];
+ if(state.activeStep!==expected)return;
+ if(!state.started)startMain();
  const actual=Math.min(n,TARGET[k]-state[k]);if(actual<=0)return;
- state[k]+=actual;state.history.push({k,n:actual,source,at:Date.now()});render();save();
+ state[k]+=actual;state.history.push({k,n:actual,source,at:Date.now()});
+ if(state[k]>=TARGET[k])state.activeStep=expected+1;
+ render();save();
 }
-function undo(){if(!state.history.length||state.finished)return;const last=state.history.pop();state[last.k]=Math.max(0,state[last.k]-last.n);render();save();status("Último registro desfeito. Confira a contagem.","warn")}
+function undo(){if(!state.history.length||state.finished)return;const last=state.history.pop();state[last.k]=Math.max(0,state[last.k]-last.n);state.activeStep={pull:1,push:2,squat:3}[last.k];render();save();status("Última série desfeita. Você voltou para essa etapa.","warn")}
 function render(){
- const t=nowElapsed();$("timer").textContent=fmt(t);
+ $("timer").textContent=fmt(nowElapsed());
  $("pauseBtn").textContent=state.paused?"CONTINUAR":"PAUSAR";
  $("pauseBtn").disabled=!state.started||state.finished;
- $("startBtn").disabled=state.finished;$("startBtn").textContent=state.started?(state.paused?"RETOMAR WOD":"WOD INICIADO"):"INICIAR WOD";
  $("undoBtn").disabled=!state.history.length||state.finished;
- for(const k of Object.keys(TARGET)){
-  $(k+"Count").textContent=state[k]+" / "+TARGET[k];$(k+"Mini").textContent=state[k];
-  $(k+"Bar").style.width=(state[k]/TARGET[k]*100)+"%";
+ $("pullMini").textContent=state.pull+"/100";
+ $("pushMini").textContent=state.push+"/200";
+ $("squatMini").textContent=state.squat+"/300";
+ const steps=[
+  {title:"Corrida inicial",sub:"1 milha • 1.609 metros",kind:"run1"},
+  {title:"Pull-ups",sub:"100 repetições",kind:"pull",target:100,batch:5},
+  {title:"Push-ups",sub:"200 repetições",kind:"push",target:200,batch:10},
+  {title:"Air Squats",sub:"300 repetições",kind:"squat",target:300,batch:15},
+  {title:"Corrida final",sub:"1 milha • 1.609 metros",kind:"run2"}
+ ];
+ const i=Math.max(0,Math.min(4,Number(state.activeStep)||0)),s=steps[i];
+ $("stepPosition").textContent="ETAPA "+(i+1)+" DE 5";
+ $("stepTitle").textContent=s.title;$("stepSubtitle").textContent=s.sub;
+ $("stepKicker").textContent=state.finished?"MURPH FINALIZADO":state.paused?"SESSÃO PAUSADA":"ETAPA ATUAL";
+ let progress=0,count="PENDENTE",action="INICIAR CORRIDA",hint="Toque ao terminar a milha para avançar.";
+ if(s.kind==="run1"||s.kind==="run2"){
+  const done=s.kind==="run1"?state.run1:state.run2,started=s.kind==="run1"?state.run1Start:state.run2Start;
+  count=done?"CONCLUÍDA":started?fmtShort(Date.now()-started):"PENDENTE";
+  progress=done?100:0;action=done?"ETAPA CONCLUÍDA":started?"FINALIZAR CORRIDA":"INICIAR CORRIDA";
+  hint=started?"Toque novamente ao concluir a corrida.":"Inicie a corrida. Ao terminar, toque novamente.";
+ }else{
+  const val=state[s.kind],remaining=s.target-val,inc=Math.min(s.batch,remaining);
+  progress=val/s.target*100;count=val+" / "+s.target;
+  action="REGISTRAR +"+inc+" "+(s.kind==="pull"?"PULL-UPS":s.kind==="push"?"PUSH-UPS":"SQUATS");
+  hint="Um toque registra uma série de "+s.batch+". A etapa seguinte abre automaticamente ao completar a meta.";
  }
- const p=Math.round(total()/600*100);$("percent").textContent=p+"%";$("overallBar").style.width=p+"%";$("repSummary").textContent=total()+" / 600";
- const part=$("partition").value;
- $("roundProgress").textContent=part==="free"?"ROUNDS: LIVRE":`ROUND ${Math.min(Number(part),Math.floor(state.pull/(100/Number(part)))||0)} / ${part}`;
- $("run1State").textContent=state.run1?"CONCLUÍDA":state.run1Start?"EM ANDAMENTO":"PENDENTE";
- $("run2State").textContent=state.run2?"CONCLUÍDA":state.run2Start?"EM ANDAMENTO":(state.run1&&total()===600?"LIBERADA":"BLOQUEADA");
- $("run1Btn").textContent=state.run1Start?"FINALIZAR CORRIDA":"INICIAR CORRIDA";
- $("run2Btn").textContent=state.run2Start?"FINALIZAR CORRIDA":"INICIAR CORRIDA";
- $("run1Btn").disabled=state.run1||state.finished;$("run2Btn").disabled=!(state.run1&&total()===600)||state.run2||state.finished;
- $("run1Time").textContent="Tempo: "+(state.run1Elapsed?fmtShort(state.run1Elapsed):state.run1Start?fmtShort(Date.now()-state.run1Start):"--:--");
- $("run2Time").textContent="Tempo: "+(state.run2Elapsed?fmtShort(state.run2Elapsed):state.run2Start?fmtShort(Date.now()-state.run2Start):"--:--");
- $("resultRun1").textContent=state.run1Elapsed?fmtShort(state.run1Elapsed):"--:--";
- $("resultRun2").textContent=state.run2Elapsed?fmtShort(state.run2Elapsed):"--:--";
- $("finishBtn").disabled=!(state.run1&&state.run2&&total()===600)||state.finished;
- if(state.paused)$("pauseBtn").textContent="CONTINUAR";
+ $("stepCount").textContent=count;$("stepProgressBar").style.width=progress+"%";
+ $("mainAction").textContent=action;$("mainAction").disabled=state.finished||state.paused;
+ if(state.finished){$("resultIntro").textContent="Murph concluído. Seu card está pronto para compartilhar.";$("shareBtn").disabled=false}
 }
 function runAction(which){
- if(state.finished)return;
+ if(state.finished||state.paused)return;
  if(which===1){
   if(state.run1)return;
-  if(!state.run1Start){startMain();state.run1Start=Date.now();status("Corrida inicial em andamento. Ao concluir 1 milha, toque em finalizar.","ok")}
-  else{state.run1Elapsed=Date.now()-state.run1Start;state.run1Start=0;state.run1=true;status("Corrida inicial registrada: "+fmtShort(state.run1Elapsed),"ok")}
+  if(!state.run1Start){startMain();state.run1Start=Date.now();status("Corrida inicial em andamento.","ok")}
+  else{state.run1Elapsed=Date.now()-state.run1Start;state.run1Start=0;state.run1=true;state.activeStep=1;status("Corrida inicial concluída. Próxima etapa: Pull-ups.","ok")}
  }else{
-  if(!(state.run1&&total()===600)||state.run2)return;
+  if(state.run2)return;
   if(!state.run2Start){startMain();state.run2Start=Date.now();status("Corrida final em andamento.","ok")}
-  else{state.run2Elapsed=Date.now()-state.run2Start;state.run2Start=0;state.run2=true;status("Corrida final registrada: "+fmtShort(state.run2Elapsed),"ok")}
+  else{state.run2Elapsed=Date.now()-state.run2Start;state.run2Start=0;state.run2=true;state.activeStep=5;finish(false);status("Murph concluído! Card pronto para compartilhar.","ok")}
  }
  render();save();
 }
 function reset(){
- if(!confirm("Zerar a sessão atual? O histórico de treinos finalizados será preservado."))return;
+ if(!confirm("Reiniciar a sessão atual? A contagem será zerada."))return;
  clearInterval(tick);tick=null;stopCamera();
- state={pull:0,push:0,squat:0,run1:false,run2:false,run1Start:0,run2Start:0,run1Elapsed:0,run2Elapsed:0,started:false,paused:false,finished:false,startedAt:0,elapsedBefore:0,pauseAt:0,history:[],wakeLock:null};
- $("resultBox").classList.add("hidden");render();save();status("Sessão zerada. Pronto para um novo Murph.");
+ state={pull:0,push:0,squat:0,activeStep:0,run1:false,run2:false,run1Start:0,run2Start:0,run1Elapsed:0,run2Elapsed:0,started:false,paused:false,finished:false,startedAt:0,elapsedBefore:0,pauseAt:0,history:[],wakeLock:null};
+ $("sharePreview").classList.add("hidden");$("shareBtn").disabled=true;$("resultIntro").textContent="Ao concluir o Murph, seu card vertical ficará pronto para compartilhar.";render();save();status("Sessão zerada. Pronto para um novo Murph.");
 }
-function finish(){
- if($("finishBtn").disabled)return;
- if(!confirm("Confirmar finalização do Murph?"))return;
- state.finished=true;state.elapsedBefore=nowElapsed();clearInterval(tick);tick=null;stopCamera();
- const result={date:new Date().toLocaleString("pt-BR"),time:fmt(state.elapsedBefore),run1:fmtShort(state.run1Elapsed),run2:fmtShort(state.run2Elapsed),pull:state.pull,push:state.push,squat:state.squat};
- let hist=[];try{hist=JSON.parse(localStorage.getItem(HISTORY)||"[]")}catch(e){}
- hist.unshift(result);localStorage.setItem(HISTORY,JSON.stringify(hist.slice(0,30)));
- $("resultBox").textContent=`MURPH CONCLUÍDO • Tempo total: ${result.time} • Corridas: ${result.run1} / ${result.run2}. Registro salvo neste dispositivo.`;
- $("resultBox").classList.remove("hidden");renderHistory();render();save();
+function finish(confirmFinish=true){
+ if(confirmFinish&&!confirm("Confirmar finalização do Murph?"))return;
+ const finalTime=nowElapsed();state.finished=true;state.elapsedBefore=finalTime;clearInterval(tick);tick=null;stopCamera();render();save();makeShareCard();
 }
-function renderHistory(){
- let hist=[];try{hist=JSON.parse(localStorage.getItem(HISTORY)||"[]")}catch(e){}
- $("historyList").innerHTML=hist.length?hist.map(x=>`<div class="history-item"><div><b>${escapeHtml(x.time)}</b><div class="tiny">${escapeHtml(x.date)}</div></div><div class="tiny">P ${x.pull} • PU ${x.push} • AS ${x.squat}</div></div>`).join(""):'<div class="tiny">Nenhum treino finalizado ainda.</div>';
+function makeShareCard(){
+ const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,"#14251c");g.addColorStop(.55,"#0b1110");g.addColorStop(1,"#1d3525");x.fillStyle=g;x.fillRect(0,0,1080,1350);
+ x.strokeStyle="#b8f36b";x.lineWidth=5;x.strokeRect(42,42,996,1266);
+ x.fillStyle="#b8f36b";x.font="900 38px Arial";x.fillText("HERO WOD • PERFORMANCE",88,130);
+ x.fillStyle="#f2f7f3";x.font="1000 112px Arial";x.fillText("MURPH",82,270);
+ x.fillStyle="#b8f36b";x.font="1000 66px Arial";x.fillText("CONCLUÍDO",88,350);
+ x.fillStyle="#9aada2";x.font="bold 30px Arial";x.fillText(new Date().toLocaleDateString("pt-BR"),90,415);
+ x.fillStyle="#0e1813";x.fillRect(82,480,916,230);x.strokeStyle="#3d5b3f";x.lineWidth=3;x.strokeRect(82,480,916,230);
+ x.fillStyle="#9aada2";x.font="bold 28px Arial";x.fillText("TEMPO TOTAL",120,545);
+ x.fillStyle="#b8f36b";x.font="1000 104px Arial";x.fillText(fmt(state.elapsedBefore),116,660);
+ const rows=[["PULL-UPS",state.pull+"/100"],["PUSH-UPS",state.push+"/200"],["AIR SQUATS",state.squat+"/300"],["CORRIDA INICIAL",fmtShort(state.run1Elapsed)],["CORRIDA FINAL",fmtShort(state.run2Elapsed)]];
+ let y=805;rows.forEach((r,i)=>{x.fillStyle="#dce8df";x.font="bold 29px Arial";x.fillText(r[0],110,y);x.fillStyle="#b8f36b";x.font="900 34px Arial";x.textAlign="right";x.fillText(r[1],960,y);x.textAlign="left";if(i<rows.length-1){x.strokeStyle="#2b4035";x.lineWidth=2;x.beginPath();x.moveTo(110,y+22);x.lineTo(960,y+22);x.stroke()}y+=78});
+ x.fillStyle="#b8f36b";x.font="900 32px Arial";x.fillText("MURPH TRACKER",88,1210);
+ x.fillStyle="#9aada2";x.font="24px Arial";x.fillText("DISCIPLINA • CONSISTÊNCIA • SUPERAÇÃO",88,1255);
+ c.toBlob(blob=>{if(!blob)return;window._murphCard=blob;$("sharePreview").src=URL.createObjectURL(blob);$("sharePreview").classList.remove("hidden");$("shareBtn").disabled=false;});
 }
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function exportResult(){
- const txt=`MURPH TRACKER\nTempo total: ${fmt(state.finished?state.elapsedBefore:nowElapsed())}\nCorrida inicial: ${state.run1Elapsed?fmtShort(state.run1Elapsed):"não concluída"}\nPull-ups: ${state.pull}/100\nPush-ups: ${state.push}/200\nAir Squats: ${state.squat}/300\nCorrida final: ${state.run2Elapsed?fmtShort(state.run2Elapsed):"não concluída"}\n`;
- if(navigator.share){navigator.share({title:"Meu resultado Murph",text:txt}).catch(()=>copyText(txt))}else copyText(txt);
+async function shareResult(){
+ if(!window._murphCard)makeShareCard();
+ const blob=window._murphCard;if(!blob)return;
+ const file=new File([blob],"meu-murph.png",{type:"image/png"});
+ if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:"Meu resultado Murph"})}
+ else{const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="meu-murph.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 }
-function copyText(t){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>alert("Resultado copiado."),()=>alert(t));else alert(t)}
-document.querySelectorAll("[data-ex]").forEach(b=>b.addEventListener("click",()=>addRep(b.dataset.ex,Number(b.dataset.add),"manual")));
+
 $("manualModeBtn").onclick=()=>setMode("manual");$("cameraModeBtn").onclick=()=>setMode("camera");
-$("startBtn").onclick=()=>{startMain();render();save()};
+$("mainAction").onclick=()=>{
+ if(state.finished||state.paused)return;
+ if(state.activeStep===0)runAction(1);
+ else if(state.activeStep===4)runAction(2);
+ else{const k=["pull","push","squat"][state.activeStep-1],n=k==="pull"?5:k==="push"?10:15;addRep(k,n,"manual")}
+};
 $("pauseBtn").onclick=()=>state.paused?resume():pause();
-$("undoBtn").onclick=undo;$("run1Btn").onclick=()=>runAction(1);$("run2Btn").onclick=()=>runAction(2);
-$("resetBtn").onclick=reset;$("finishBtn").onclick=finish;$("exportBtn").onclick=exportResult;
-$("clearHistoryBtn").onclick=()=>{if(confirm("Apagar o histórico salvo neste dispositivo?")){localStorage.removeItem(HISTORY);renderHistory()}};
-$("partition").onchange=()=>{render();save()};
+$("undoBtn").onclick=undo;$("resetBtn").onclick=reset;$("shareBtn").onclick=shareResult;
 
 $("wakeBtn").onclick=async()=>{
  try{
@@ -411,9 +425,9 @@ function stopCamera(){
 $("cameraBtn").onclick=startCamera;$("cameraStopBtn").onclick=()=>{stopCamera();status("Câmera desligada. Os registros já feitos foram preservados.")};
 $("exercise").onchange=()=>{stableLow={pull:false,push:false,squat:false};status("Exercício alterado. Reposicione a câmera para enquadrar as articulações necessárias.")};
 
-load();render();renderHistory();updateWake();
-if(state.finished){$("resultBox").classList.remove("hidden");$("resultBox").textContent="Sessão finalizada anteriormente. Inicie uma nova sessão para continuar."}
-if(state.started&&!state.finished){tick=setInterval(render,250);status("Sessão anterior recuperada. O cronômetro foi retomado a partir do tempo salvo.","ok")}
+load();render();updateWake();
+if(state.finished){$("resultIntro").textContent="Sessão finalizada anteriormente. Gere novamente seu card.";makeShareCard();}
+if(state.started&&!state.finished){tick=setInterval(render,250);status("Sessão anterior recuperada.","ok")}
 </script>
 </body>
 </html>
